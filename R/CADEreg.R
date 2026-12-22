@@ -170,14 +170,14 @@ CADEreg=function(data){
   ### traditional hc2 variance
   var.hc2.med=array(0,dim=c(4,4))
   for (j in 1:J){
+    J.arm = if (A[j] == 1) J1 else J0
     for (i in 1:n[j]){
       index=index.l[j]-1+i
-      if (A[j]==1){
-        constant=ifelse(Z.reg[index]==1, J1*n1[j]/(J1*n1[j]-1),J1*n0[j]/(J1*n0[j]-1))
-      }else{
-        constant=ifelse(Z.reg[index]==1, J0*n1[j]/(J1*n1[j]-1),J0*n0[j]/(J1*n0[j]-1))
-      }
-      
+      # HC2 uses the leverage within this arm and assignment cell.
+      cell = if (Z.reg[index] == 1) n1[j] else n0[j]
+      size = J.arm * cell
+      constant = size / (size - 1)
+
       var.hc2.med=var.hc2.med+(M[index,])%*% t( M[index,])  *W[index]^2 * constant*res[index]^2
     }
   }
